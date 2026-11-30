@@ -1334,11 +1334,11 @@ func startBatchGeneration(count int, domain, provider, prefix string, allowFallb
 }
 
 const uiTemplate = `<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MailPulse — پنل هوشمند ایمیل موقت و دریافت زنده OTP</title>
+    <title>MailPulse — Disposable Email & Live OTP Hub</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232dd4bf'/%3E%3Cstop offset='55%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='url(%23g)' stroke-width='2.5' stroke-dasharray='96 24'/%3E%3Crect x='17' y='22' width='30' height='20' rx='5' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M19 24l13 10 13-10' fill='none' stroke='url(%23g)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>
         :root {
@@ -1797,7 +1797,7 @@ const uiTemplate = `<!DOCTYPE html>
             background: rgba(7, 11, 20, 0.35);
         }
         .mail-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 460px; }
-        .message-list { border-left: 1px solid var(--border); max-height: 680px; overflow-y: auto; padding: 10px; }
+        .message-list { border-inline-end: 1px solid var(--border); max-height: 680px; overflow-y: auto; padding: 10px; }
         .message-item {
             width: 100%;
             display: block;
@@ -1919,6 +1919,56 @@ const uiTemplate = `<!DOCTYPE html>
             outline-offset: 2px;
         }
 
+        /* Day / Light Mode (toggled via Night Mode button) */
+        body.light-mode {
+            --bg-color: #eef3f9;
+            --surface: rgba(255, 255, 255, 0.82);
+            --surface-solid: #ffffff;
+            --surface-hover: rgba(226, 232, 240, 0.72);
+            --border: rgba(15, 23, 42, 0.12);
+            --border-strong: rgba(2, 132, 199, 0.45);
+            --primary: #0284c7;
+            --primary-teal: #0d9488;
+            --primary-glow: rgba(2, 132, 199, 0.18);
+            --success: #059669;
+            --error: #e11d48;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+        body.light-mode header { background: rgba(255, 255, 255, 0.85); }
+        body.light-mode .sidebar-header { background: rgba(248, 250, 252, 0.75); }
+        body.light-mode .sidebar-header input,
+        body.light-mode .sidebar-header select,
+        body.light-mode #manualEmailInput,
+        body.light-mode .input-count {
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+        body.light-mode .account-card { background: rgba(241, 245, 249, 0.85); }
+        body.light-mode .account-email { color: #0f172a; }
+        body.light-mode .btn-copy { background: #f1f5f9; color: #0f172a; }
+        body.light-mode .btn-copy:hover { background: #e2e8f0; color: #0284c7; }
+        body.light-mode .inbox-heading { background: rgba(248, 250, 252, 0.8); }
+        body.light-mode #mailboxStatus { background: rgba(241, 245, 249, 0.65); }
+        body.light-mode .message-item { color: #1e293b; }
+        body.light-mode .message-item strong { color: #0f172a; }
+        body.light-mode .message-item:hover { background: rgba(226, 232, 240, 0.7); }
+        body.light-mode .otp-number { background: #ffffff; color: #0369a1; }
+        body.light-mode .link-address { color: #065f46; }
+        body.light-mode .illusion-orb { opacity: 0.25; }
+        body.light-mode .header-select { background: #ffffff; color: #0f172a; }
+        .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .header-select {
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            max-width: 190px;
+        }
+
         @media (max-width: 1150px) {
             .app-layout { gap: 14px; padding: 14px; }
             .sidebar { width: 250px; }
@@ -1969,9 +2019,13 @@ const uiTemplate = `<!DOCTYPE html>
                 <span style="font-size:11px; color:var(--text-muted); direction:ltr; text-align:right;">Pool-Gen · by III85III</span>
             </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--success);">
-            <span class="pulse-dot"></span>
-            <span>مانیتورینگ زنده فعال است</span>
+        <div class="header-controls">
+            <select id="langSelect" class="header-select" aria-label="Language" onchange="setLanguage(this.value)"></select>
+            <button type="button" id="themeToggleBtn" class="btn-copy" onclick="toggleTheme()" aria-label="Toggle Night Mode">🌙 Night</button>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--success);">
+                <span class="pulse-dot"></span>
+                <span data-i18n="live_monitoring">Live monitoring active</span>
+            </div>
         </div>
     </header>
 
@@ -1979,9 +2033,9 @@ const uiTemplate = `<!DOCTYPE html>
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <input type="text" id="prefixInput" aria-label="پیشوند ایمیل" style="width: 100%; margin-bottom: 6px; background: #0b0f17; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; color: #fff; font-size: 12px; direction: ltr;" placeholder="پیشوند دلخواه (پیش‌فرض: iii85iii)">
-                <select id="domainSelect" aria-label="دامنه ایمیل موقت" style="width: 100%; margin-bottom: 8px; background: #0b0f17; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; color: #fff; font-size: 12px; direction: ltr;">
-                    <option value="catchmail.io" data-provider="catchmail">catchmail.io (پیشنهادی)</option>
+                <input type="text" id="prefixInput" aria-label="Custom prefix" style="width: 100%; margin-bottom: 6px; background: #0b0f17; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; color: #fff; font-size: 12px; direction: ltr;" data-i18n-placeholder="prefix_placeholder" placeholder="Custom prefix (default: iii85iii)">
+                <select id="domainSelect" aria-label="Temp mail domain" style="width: 100%; margin-bottom: 8px; background: #0b0f17; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; color: #fff; font-size: 12px; direction: ltr;">
+                    <option value="catchmail.io" data-provider="catchmail">catchmail.io (Recommended)</option>
                     <option value="sharklasers.com" data-provider="guerrilla">sharklasers.com (GuerrillaMail)</option>
                     <option value="guerrillamail.com" data-provider="guerrilla">guerrillamail.com (GuerrillaMail)</option>
                     <option value="grr.la" data-provider="guerrilla">grr.la (GuerrillaMail)</option>
@@ -1991,17 +2045,17 @@ const uiTemplate = `<!DOCTYPE html>
                 </select>
                 <button class="btn-new-email" onclick="createNewEmail()">
                     <span>＋</span>
-                    <span>ساخت ایمیل موقت</span>
+                    <span data-i18n="new_email_btn">New Temp Email</span>
                 </button>
-                <button class="btn-copy" style="width: 100%; margin-top: 8px; justify-content: center; background: #1c2636;" onclick="copyAllAccounts()">
-                    <span>کپی همه حساب‌ها</span>
+                <button class="btn-copy" style="width: 100%; margin-top: 8px; justify-content: center;" onclick="copyAllAccounts()">
+                    <span data-i18n="copy_all_btn">Copy All Accounts</span>
                 </button>
                 <div style="display: flex; gap: 6px; margin-top: 6px;">
-                    <button class="btn-copy" style="flex: 1; justify-content: center; font-size: 11px; padding: 5px 6px;" onclick="exportAccounts('txt')">خروجی TXT</button>
-                    <button class="btn-copy" style="flex: 1; justify-content: center; font-size: 11px; padding: 5px 6px;" onclick="exportAccounts('json')">خروجی JSON</button>
-                    <button class="btn-copy btn-remove" style="justify-content: center; font-size: 11px; padding: 5px 8px;" onclick="clearAllAccounts()">حذف همه</button>
+                    <button class="btn-copy" style="flex: 1; justify-content: center; font-size: 11px; padding: 5px 6px;" onclick="exportAccounts('txt')" data-i18n="export_txt">Export TXT</button>
+                    <button class="btn-copy" style="flex: 1; justify-content: center; font-size: 11px; padding: 5px 6px;" onclick="exportAccounts('json')" data-i18n="export_json">Export JSON</button>
+                    <button class="btn-copy btn-remove" style="justify-content: center; font-size: 11px; padding: 5px 8px;" onclick="clearAllAccounts()" data-i18n="clear_all">Clear All</button>
                 </div>
-                <input type="text" id="sidebarSearch" style="width: 100%; margin-top: 8px; background: #0b0f17; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; color: #fff; font-size: 12px; direction: ltr;" placeholder="جستجو در اکانت‌ها..." oninput="filterAccounts(this.value)">
+                <input type="text" id="sidebarSearch" style="width: 100%; margin-top: 8px; background: #0b0f17; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; color: #fff; font-size: 12px; direction: ltr;" data-i18n-placeholder="search_placeholder" placeholder="Search accounts..." oninput="filterAccounts(this.value)">
             </div>
             <div class="accounts-list" id="accountsList"></div>
         </aside>
@@ -2010,17 +2064,17 @@ const uiTemplate = `<!DOCTYPE html>
         <main class="workspace">
             <!-- Batch Generator Panel with Success / Error -->
             <details class="generator-card">
-                <summary>ساخت دسته‌ای حساب و گزارش ساخت</summary>
+                <summary data-i18n="batch_title">Batch Account Generator & Logs</summary>
                 <div class="gen-controls">
-                    <label style="font-size: 13px; color: var(--text-muted);">تعداد ساخت:</label>
+                    <label style="font-size: 13px; color: var(--text-muted);" data-i18n="batch_count">Count:</label>
                     <input type="number" id="batchCountInput" class="input-count" value="5" min="1" max="100">
                     <label style="font-size: 12px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
                         <input type="checkbox" id="autoFallbackCheck" checked>
-                        <span>سوئیچ خودکار در خطا</span>
+                        <span data-i18n="auto_fallback">Auto-fallback on error</span>
                     </label>
-                    <button class="btn-start" id="btnStartBatch" onclick="startBatch()">🚀 شروع ساخت دسته‌ای</button>
-                    <button class="btn-stop" id="btnStopBatch" onclick="stopBatch()" style="display: none;">⏹ توقف</button>
-                    <span id="genStatusText" style="font-size: 13px; color: var(--text-muted); margin-right: 10px;">آماده به کار</span>
+                    <button class="btn-start" id="btnStartBatch" onclick="startBatch()" data-i18n="start_batch">🚀 Start Batch</button>
+                    <button class="btn-stop" id="btnStopBatch" onclick="stopBatch()" style="display: none;" data-i18n="stop_batch">⏹ Stop</button>
+                    <span id="genStatusText" style="font-size: 13px; color: var(--text-muted);" data-i18n="ready">Ready</span>
                 </div>
 
                 <div class="progress-bar-bg">
@@ -2031,21 +2085,21 @@ const uiTemplate = `<!DOCTYPE html>
                 <div class="results-grid">
                     <div class="box-success">
                         <div class="box-title title-success">
-                            <span>حساب‌های ساخته‌شده</span>
-                            <span id="successCountBadge">۰</span>
+                            <span data-i18n="created_accounts">Created Accounts</span>
+                            <span id="successCountBadge">0</span>
                         </div>
                         <div id="successListContainer">
-                            <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">هنوز اکانتی ساخته نشده است.</div>
+                            <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;" data-i18n="no_created_yet">No accounts created yet.</div>
                         </div>
                     </div>
 
                     <div class="box-error">
                         <div class="box-title title-error">
-                            <span>خطاهای ساخت</span>
-                            <span id="errorCountBadge">۰</span>
+                            <span data-i18n="generation_errors">Errors</span>
+                            <span id="errorCountBadge">0</span>
                         </div>
                         <div id="errorListContainer">
-                            <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">خطایی ثبت نشده است.</div>
+                            <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;" data-i18n="no_errors">No errors recorded.</div>
                         </div>
                     </div>
                 </div>
@@ -2054,63 +2108,63 @@ const uiTemplate = `<!DOCTYPE html>
             <!-- Active Account Banner & Input Box -->
             <div class="active-account-banner">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <span style="font-size: 14px; font-weight: 800; color: #fff;">صندوق کدام ایمیل را می‌خواهید ببینید؟</span>
+                    <span style="font-size: 14px; font-weight: 800;" data-i18n="inspect_heading">Which email inbox do you want to inspect?</span>
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted);">
-                        <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="notifyToggle" onchange="onNotifyToggleChange()"> اعلان صوتی/دسکتاپ</label>
-                        <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="autoCopyToggle" onchange="saveTogglePrefs()"> کپی خودکار OTP</label>
+                        <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="notifyToggle" onchange="onNotifyToggleChange()"> <span data-i18n="notify_toggle">Sound / Desktop Alert</span></label>
+                        <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="autoCopyToggle" onchange="saveTogglePrefs()"> <span data-i18n="autocopy_toggle">Auto-copy OTP</span></label>
                     </div>
                 </div>
                 <div id="healthBar" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--text-muted);">
-                    <span>وضعیت سرویس‌ها: در حال بررسی…</span>
+                    <span data-i18n="health_checking">Providers status: checking…</span>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <input type="text" id="manualEmailInput" style="flex: 1; min-width: 280px; background: #0b0f17; border: 2px solid var(--primary); border-radius: 8px; padding: 12px 16px; color: #fff; font-size: 15px; direction: ltr; font-family: monospace; font-weight: 700;" placeholder="آدرس ایمیل مورد نظر را اینجا وارد یا پیست کنید..." onkeydown="if(event.key==='Enter') applyManualEmail()">
-                    <button class="btn-start" style="padding: 12px 22px; font-size: 14px;" onclick="applyManualEmail()">باز کردن صندوق</button>
+                    <input type="text" id="manualEmailInput" style="flex: 1; min-width: 280px; background: #0b0f17; border: 2px solid var(--primary); border-radius: 8px; padding: 12px 16px; color: #fff; font-size: 15px; direction: ltr; font-family: monospace; font-weight: 700;" data-i18n-placeholder="manual_placeholder" placeholder="Paste or enter any email address here..." onkeydown="if(event.key==='Enter') applyManualEmail()">
+                    <button class="btn-start" style="padding: 12px 22px; font-size: 14px;" onclick="applyManualEmail()" data-i18n="open_inbox">Open Inbox</button>
                 </div>
                 <div class="banner-row" style="margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border);">
                     <div>
-                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">ایمیل در حال بررسی:</div>
-                        <div class="email-display" id="activeEmailDisplay">در حال بارگذاری...</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;" data-i18n="active_email_label">Active Email:</div>
+                        <div class="email-display" id="activeEmailDisplay">Loading...</div>
                     </div>
                     <div class="actions-group">
-                        <button class="btn-copy" onclick="copyActiveEmail()">📋 کپی ایمیل</button>
-                        <button class="btn-copy" onclick="copyActivePassword()">🔑 کپی رمز عبور</button>
+                        <button class="btn-copy" onclick="copyActiveEmail()" data-i18n="copy_email">📋 Copy Email</button>
+                        <button class="btn-copy" onclick="copyActivePassword()" data-i18n="copy_password">🔑 Copy Password</button>
                     </div>
                 </div>
                 <div style="font-size: 12px; color: var(--text-muted);">
-                    رمز عبور: <code id="activePassDisplay" style="color: var(--primary);">-</code>
+                    <span data-i18n="password_label">Password:</span> <code id="activePassDisplay" style="color: var(--primary);">-</code>
                 </div>
             </div>
 
             <!-- OTP Highlight Card -->
             <div class="otp-banner" id="otpBanner">
                 <div class="otp-content">
-                    <div><div style="font-size: 14px; color: #dce9f5; margin-bottom: 6px;">آخرین کد تأیید</div><time class="received-time" id="otpReceivedAt"></time><div style="font-size: 12px; color: var(--text-muted);">برای کپی، روی کد بزنید</div></div>
-                    <button type="button" class="otp-number" id="otpValue" onclick="copyOTP()" aria-label="کپی کد تایید">------</button>
+                    <div><div style="font-size: 14px; margin-bottom: 6px;" data-i18n="latest_otp">Latest Verification Code</div><time class="received-time" id="otpReceivedAt"></time><div style="font-size: 12px; color: var(--text-muted);" data-i18n="click_to_copy">Click the code to copy</div></div>
+                    <button type="button" class="otp-number" id="otpValue" onclick="copyOTP()" aria-label="Copy OTP">------</button>
                 </div>
             </div>
 
             <!-- Verification Link Banner -->
             <div class="link-banner" id="linkBanner">
                 <div class="link-copy">
-                    <div style="font-size: 15px; font-weight: 700;">لینک تایید ایمیل</div>
+                    <div style="font-size: 15px; font-weight: 700;" data-i18n="verif_link">Verification Link</div>
                     <time class="received-time" id="linkReceivedAt"></time>
                     <div class="link-address" id="linkUrlDisplay"></div>
                 </div>
-                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-open-link" id="btnOpenLink">باز کردن لینک</a>
-                <button class="btn-copy" onclick="copyText(document.getElementById('btnOpenLink').href, 'لینک')">کپی لینک</button>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-open-link" id="btnOpenLink" data-i18n="open_link">Open Link</a>
+                <button class="btn-copy" onclick="copyText(document.getElementById('btnOpenLink').href, t('link_label'))" data-i18n="copy_link">Copy Link</button>
             </div>
 
             <!-- Messages Area -->
             <div class="messages-container">
                 <div class="inbox-heading">
-                    <h1>صندوق ورودی</h1>
-                    <div><span id="msgCountBadge" style="font-size: 12px; color: var(--text-muted);">۰ پیام</span> <button class="btn-copy" onclick="checkMessages()">بررسی دوباره</button></div>
+                    <h1 data-i18n="inbox_title">Inbox</h1>
+                    <div><span id="msgCountBadge" style="font-size: 12px; color: var(--text-muted);">0 messages</span> <button class="btn-copy" onclick="checkMessages()" data-i18n="refresh_btn">Refresh</button></div>
                 </div>
                 <div id="mailboxStatus" role="status" aria-live="polite"></div>
                 <div class="mail-layout">
-                    <div class="message-list" id="messagesArea" aria-label="فهرست پیام‌ها"><div class="mail-empty">در انتظار پیام</div></div>
-                    <article class="message-reader" id="messageReader" aria-label="متن پیام"><div class="mail-empty">یک پیام را برای خواندن انتخاب کنید.</div></article>
+                    <div class="message-list" id="messagesArea" aria-label="Messages list"><div class="mail-empty" data-i18n="waiting_msg">Waiting for messages...</div></div>
+                    <article class="message-reader" id="messageReader" aria-label="Message content"><div class="mail-empty" data-i18n="select_msg">Select a message to read.</div></article>
                 </div>
             </div>
         </main>
@@ -2130,6 +2184,306 @@ const uiTemplate = `<!DOCTYPE html>
         var mailboxMessages = [];
         var selectedMessageID = null;
         var noticeTimer = null;
+        var currentLang = 'en';
+
+        var RTL_LANGS = { fa:1, ar:1, ur:1, he:1, ps:1, ku:1, sd:1, ug:1, yi:1, dv:1 };
+        var LANG_LIST = [
+            ['en','English (Global)'],
+            ['fa','Persian (فارسی)'],
+            ['ar','Arabic (العربية)'],
+            ['es','Spanish (Español)'],
+            ['fr','French (Français)'],
+            ['de','German (Deutsch)'],
+            ['tr','Turkish (Türkçe)'],
+            ['ru','Russian (Русский)'],
+            ['zh','Chinese (中文)'],
+            ['ja','Japanese (日本語)'],
+            ['ko','Korean (한국어)'],
+            ['pt','Portuguese (Português)'],
+            ['it','Italian (Italiano)'],
+            ['hi','Hindi (हिन्दी)'],
+            ['ur','Urdu (اردو)'],
+            ['nl','Dutch (Nederlands)'],
+            ['pl','Polish (Polski)'],
+            ['sv','Swedish (Svenska)'],
+            ['no','Norwegian (Norsk)'],
+            ['da','Danish (Dansk)'],
+            ['fi','Finnish (Suomi)'],
+            ['el','Greek (Ελληνικά)'],
+            ['cs','Czech (Čeština)'],
+            ['ro','Romanian (Română)'],
+            ['hu','Hungarian (Magyar)'],
+            ['uk','Ukrainian (Українська)'],
+            ['he','Hebrew (עברית)'],
+            ['th','Thai (ไทย)'],
+            ['vi','Vietnamese (Tiếng Việt)'],
+            ['id','Indonesian (Bahasa Indonesia)'],
+            ['ms','Malay (Bahasa Melayu)'],
+            ['bn','Bengali (বাংলা)'],
+            ['pa','Punjabi (ਪੰਜਾਬੀ)'],
+            ['ta','Tamil (தமிழ்)'],
+            ['te','Telugu (తెలుగు)'],
+            ['mr','Marathi (मराठी)'],
+            ['gu','Gujarati (ગુજરાતી)'],
+            ['kn','Kannada (ಕನ್ನಡ)'],
+            ['ml','Malayalam (മലയാളം)'],
+            ['sw','Swahili (Kiswahili)'],
+            ['am','Amharic (አማርኛ)'],
+            ['yo','Yoruba (Yorùbá)'],
+            ['ig','Igbo'],
+            ['ha','Hausa'],
+            ['zu','Zulu (isiZulu)'],
+            ['af','Afrikaans'],
+            ['az','Azerbaijani (Azərbaycan)'],
+            ['ka','Georgian (ქართული)'],
+            ['hy','Armenian (Հայերեն)'],
+            ['kk','Kazakh (Қазақша)'],
+            ['uz','Uzbek (Oʻzbek)'],
+            ['tg','Tajik (Тоҷикӣ)'],
+            ['ps','Pashto (پښتو)'],
+            ['ku','Kurdish (کوردی)'],
+            ['sq','Albanian (Shqip)'],
+            ['sr','Serbian (Српски)'],
+            ['hr','Croatian (Hrvatski)'],
+            ['bs','Bosnian (Bosanski)'],
+            ['bg','Bulgarian (Български)'],
+            ['sk','Slovak (Slovenčina)'],
+            ['sl','Slovenian (Slovenščina)'],
+            ['lt','Lithuanian (Lietuvių)'],
+            ['lv','Latvian (Latviešu)'],
+            ['et','Estonian (Eesti)'],
+            ['is','Icelandic (Íslenska)'],
+            ['ga','Irish (Gaeilge)'],
+            ['cy','Welsh (Cymraeg)'],
+            ['ca','Catalan (Català)'],
+            ['eu','Basque (Euskara)'],
+            ['gl','Galician (Galego)'],
+            ['mt','Maltese (Malti)'],
+            ['lb','Luxembourgish'],
+            ['be','Belarusian (Беларуская)'],
+            ['mk','Macedonian (Македонски)'],
+            ['mn','Mongolian (Монгол)'],
+            ['ne','Nepali (नेपाली)'],
+            ['si','Sinhala (සිංහල)'],
+            ['my','Burmese (မြန်မာ)'],
+            ['km','Khmer (ខ្មែរ)'],
+            ['lo','Lao (ລາວ)'],
+            ['fil','Filipino (Tagalog)'],
+            ['mi','Maori (Māori)'],
+            ['sm','Samoan'],
+            ['haw','Hawaiian'],
+            ['eo','Esperanto'],
+            ['la','Latin'],
+            ['yi','Yiddish (ייִדיש)'],
+            ['so','Somali (Soomaali)'],
+            ['om','Oromo'],
+            ['ti','Tigrinya (ትግርኛ)'],
+            ['rw','Kinyarwanda'],
+            ['sn','Shona'],
+            ['mg','Malagasy'],
+            ['ceb','Cebuano'],
+            ['jv','Javanese'],
+            ['su','Sundanese'],
+            ['hmn','Hmong'],
+            ['tt','Tatar (Татар)'],
+            ['ba','Bashkir'],
+            ['tk','Turkmen (Türkmen)'],
+            ['ky','Kyrgyz (Кыргызча)'],
+            ['ug','Uyghur (ئۇيغۇرچە)'],
+            ['bo','Tibetan (བོད་ཡིག)'],
+            ['dz','Dzongkha'],
+            ['as','Assamese'],
+            ['or','Odia'],
+            ['sd','Sindhi (سنڌي)'],
+            ['dv','Dhivehi'],
+            ['fj','Fijian'],
+            ['to','Tongan']
+        ];
+
+        var I18N = {
+            en: {
+                live_monitoring: 'Live monitoring active',
+                prefix_placeholder: 'Custom prefix (default: iii85iii)',
+                new_email_btn: 'New Temp Email',
+                copy_all_btn: 'Copy All Accounts',
+                export_txt: 'Export TXT',
+                export_json: 'Export JSON',
+                clear_all: 'Clear All',
+                search_placeholder: 'Search accounts...',
+                batch_title: 'Batch Account Generator & Logs',
+                batch_count: 'Count:',
+                auto_fallback: 'Auto-fallback on error',
+                start_batch: '🚀 Start Batch',
+                stop_batch: '⏹ Stop',
+                ready: 'Ready',
+                created_accounts: 'Created Accounts',
+                no_created_yet: 'No accounts created yet.',
+                generation_errors: 'Errors',
+                no_errors: 'No errors recorded.',
+                inspect_heading: 'Which email inbox do you want to inspect?',
+                notify_toggle: 'Sound / Desktop Alert',
+                autocopy_toggle: 'Auto-copy OTP',
+                health_checking: 'Providers status: checking…',
+                providers_status: 'Providers:',
+                check_status: 'Check',
+                manual_placeholder: 'Paste or enter any email address here...',
+                open_inbox: 'Open Inbox',
+                active_email_label: 'Active Email:',
+                copy_email: '📋 Copy Email',
+                copy_password: '🔑 Copy Password',
+                password_label: 'Password:',
+                latest_otp: 'Latest Verification Code',
+                click_to_copy: 'Click the code to copy',
+                verif_link: 'Verification Link',
+                open_link: 'Open Link',
+                copy_link: 'Copy Link',
+                inbox_title: 'Inbox',
+                refresh_btn: 'Refresh',
+                waiting_msg: 'Waiting for messages...',
+                select_msg: 'Select a message to read.',
+                messages_word: 'messages',
+                no_email_selected: 'No email selected',
+                select_or_create: 'Select an account or create a new temp email.',
+                loading_msgs: 'Fetching messages…',
+                last_checked: 'Last checked:',
+                auto_refreshing: 'Auto-refreshing',
+                fetch_failed: 'Failed to load messages:',
+                retrying: 'Retrying…',
+                copied: 'copied',
+                email_label: 'Email',
+                pass_word: 'Password',
+                link_label: 'Link',
+                otp_label: 'OTP',
+                night_btn: '🌙 Night',
+                day_btn: '☀️ Light',
+                remove_btn: 'Delete',
+                no_accounts_found: 'No accounts found.',
+                no_msgs_yet: 'No messages yet.<br>Inbox refreshes automatically.',
+                select_msg_hint: 'Incoming messages and codes will appear here.'
+            },
+            fa: {
+                live_monitoring: 'مانیتورینگ زنده فعال است',
+                prefix_placeholder: 'پیشوند دلخواه (پیش‌فرض: iii85iii)',
+                new_email_btn: 'ساخت ایمیل موقت',
+                copy_all_btn: 'کپی همه حساب‌ها',
+                export_txt: 'خروجی TXT',
+                export_json: 'خروجی JSON',
+                clear_all: 'حذف همه',
+                search_placeholder: 'جستجو در اکانت‌ها...',
+                batch_title: 'ساخت دسته‌ای حساب و گزارش ساخت',
+                batch_count: 'تعداد ساخت:',
+                auto_fallback: 'سوئیچ خودکار در خطا',
+                start_batch: '🚀 شروع ساخت دسته‌ای',
+                stop_batch: '⏹ توقف',
+                ready: 'آماده به کار',
+                created_accounts: 'حساب‌های ساخته‌شده',
+                no_created_yet: 'هنوز اکانتی ساخته نشده است.',
+                generation_errors: 'خطاهای ساخت',
+                no_errors: 'خطایی ثبت نشده است.',
+                inspect_heading: 'صندوق کدام ایمیل را می‌خواهید ببینید؟',
+                notify_toggle: 'اعلان صوتی/دسکتاپ',
+                autocopy_toggle: 'کپی خودکار OTP',
+                health_checking: 'وضعیت سرویس‌ها: در حال بررسی…',
+                providers_status: 'وضعیت سرویس‌ها:',
+                check_status: 'بررسی',
+                manual_placeholder: 'آدرس ایمیل مورد نظر را اینجا وارد یا پیست کنید...',
+                open_inbox: 'باز کردن صندوق',
+                active_email_label: 'ایمیل در حال بررسی:',
+                copy_email: '📋 کپی ایمیل',
+                copy_password: '🔑 کپی رمز عبور',
+                password_label: 'رمز عبور:',
+                latest_otp: 'آخرین کد تأیید',
+                click_to_copy: 'برای کپی، روی کد بزنید',
+                verif_link: 'لینک تایید ایمیل',
+                open_link: 'باز کردن لینک',
+                copy_link: 'کپی لینک',
+                inbox_title: 'صندوق ورودی',
+                refresh_btn: 'بررسی دوباره',
+                waiting_msg: 'در انتظار پیام...',
+                select_msg: 'یک پیام را برای خواندن انتخاب کنید.',
+                messages_word: 'پیام',
+                no_email_selected: 'ایمیلی انتخاب نشده است',
+                select_or_create: 'یک حساب انتخاب کنید یا ایمیل موقت بسازید.',
+                loading_msgs: 'در حال دریافت پیام‌ها…',
+                last_checked: 'آخرین بررسی:',
+                auto_refreshing: 'دریافت خودکار پیام‌ها',
+                fetch_failed: 'دریافت پیام‌ها ناموفق بود:',
+                retrying: 'تلاش مجدد…',
+                copied: 'کپی شد',
+                email_label: 'ایمیل',
+                pass_word: 'رمز عبور',
+                link_label: 'لینک',
+                otp_label: 'کد تایید',
+                night_btn: '🌙 شب',
+                day_btn: '☀️ روز',
+                remove_btn: 'حذف',
+                no_accounts_found: 'موردی یافت نشد.',
+                no_msgs_yet: 'هنوز پیامی نرسیده است.<br>صندوق به‌صورت خودکار بررسی می‌شود.',
+                select_msg_hint: 'پیام که برسد، متن و کد آن اینجا نمایش داده می‌شود.'
+            }
+        };
+
+        function t(key) {
+            var dict = I18N[currentLang] || I18N.en;
+            return dict[key] || I18N.en[key] || key;
+        }
+
+        function populateLanguages() {
+            var sel = document.getElementById('langSelect');
+            if (!sel) return;
+            sel.innerHTML = '';
+            for (var i = 0; i < LANG_LIST.length; i++) {
+                var opt = document.createElement('option');
+                opt.value = LANG_LIST[i][0];
+                opt.textContent = LANG_LIST[i][1];
+                sel.appendChild(opt);
+            }
+            var saved = localStorage.getItem('mailpulse_lang') || 'en';
+            sel.value = saved;
+            if (!sel.value) sel.value = 'en';
+            setLanguage(sel.value, true);
+        }
+
+        function setLanguage(lang, skipSave) {
+            currentLang = lang || 'en';
+            if (!skipSave) localStorage.setItem('mailpulse_lang', currentLang);
+            var isRTL = !!RTL_LANGS[currentLang];
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+
+            var nodes = document.querySelectorAll('[data-i18n]');
+            for (var i = 0; i < nodes.length; i++) {
+                nodes[i].innerText = t(nodes[i].getAttribute('data-i18n'));
+            }
+            var phs = document.querySelectorAll('[data-i18n-placeholder]');
+            for (var j = 0; j < phs.length; j++) {
+                phs[j].placeholder = t(phs[j].getAttribute('data-i18n-placeholder'));
+            }
+            updateThemeButton();
+            renderAccountsList();
+            if (mailboxMessages.length) renderMessages(mailboxMessages);
+            loadHealth();
+        }
+
+        function updateThemeButton() {
+            var btn = document.getElementById('themeToggleBtn');
+            if (!btn) return;
+            var isLight = document.body.classList.contains('light-mode');
+            btn.innerText = isLight ? t('night_btn') : t('day_btn');
+        }
+
+        function applySavedTheme() {
+            var mode = localStorage.getItem('mailpulse_theme') || 'night';
+            if (mode === 'light') document.body.classList.add('light-mode');
+            else document.body.classList.remove('light-mode');
+            updateThemeButton();
+        }
+
+        function toggleTheme() {
+            var isLight = document.body.classList.toggle('light-mode');
+            localStorage.setItem('mailpulse_theme', isLight ? 'light' : 'night');
+            updateThemeButton();
+        }
 
         function updateHTML(element, html) {
             if (element.renderedHTML === html) return;
@@ -2240,18 +2594,18 @@ const uiTemplate = `<!DOCTYPE html>
                 .then(function(res) { return res.json(); })
                 .then(function(list) {
                     if (!Array.isArray(list)) return;
-                    var html = '<span>وضعیت سرویس‌ها:</span>';
+                    var html = '<span>' + escapeHtml(t('providers_status')) + '</span>';
                     for (var i = 0; i < list.length; i++) {
                         var it = list[i];
                         var dot = it.status === 'ok' ? '#10b981' : (it.status === 'rate_limited' ? '#f59e0b' : '#ef4444');
-                        var stateTxt = it.status === 'ok' ? (it.latency_ms + 'ms') : (it.status === 'rate_limited' ? 'محدودیت' : 'قطع');
-                        html += '<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#0b0f17;border:1px solid var(--border);direction:ltr;">' +
+                        var stateTxt = it.status === 'ok' ? (it.latency_ms + 'ms') : (it.status === 'rate_limited' ? '429' : 'down');
+                        html += '<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,0.55);border:1px solid var(--border);direction:ltr;">' +
                             '<span style="width:7px;height:7px;border-radius:50%;background:' + dot + ';display:inline-block;"></span>' +
                             '<span>' + escapeHtml(it.label) + '</span>' +
                             '<span style="color:var(--text-muted);font-size:10px;">' + escapeHtml(stateTxt) + '</span>' +
                             '</span>';
                     }
-                    html += '<button class="btn-copy" style="padding:2px 8px;font-size:10px;" onclick="loadHealth()">بررسی وضعیت</button>';
+                    html += '<button class="btn-copy" style="padding:2px 8px;font-size:10px;" onclick="loadHealth()">' + escapeHtml(t('check_status')) + '</button>';
                     updateHTML(bar, html);
                 })
                 .catch(function() {});
@@ -2298,6 +2652,8 @@ const uiTemplate = `<!DOCTYPE html>
         }
 
         function init() {
+            applySavedTheme();
+            populateLanguages();
             loadTogglePrefs();
             loadDomains();
             loadHealth();
@@ -2381,7 +2737,7 @@ const uiTemplate = `<!DOCTYPE html>
             var selectedIndex = messages.findIndex(function(message, index) { return messageKey(message, index) === selectedMessageID; });
             if (followLatest || selectedIndex < 0) selectedIndex = messages.length ? 0 : -1;
             selectedMessageID = selectedIndex >= 0 ? messageKey(messages[selectedIndex], selectedIndex) : null;
-            document.getElementById('msgCountBadge').innerText = messages.length + ' پیام';
+            document.getElementById('msgCountBadge').innerText = messages.length + ' ' + t('messages_word');
             var list = '';
             for (var i = 0; i < messages.length; i++) {
                 var message = messages[i];
@@ -2393,10 +2749,10 @@ const uiTemplate = `<!DOCTYPE html>
                 else if (message.links && message.links.length) list += '<span class="message-tag">دارای لینک تایید</span>';
                 list += '</button>';
             }
-            updateHTML(document.getElementById('messagesArea'), list || '<div class="mail-empty">هنوز پیامی نرسیده است.<br>صندوق به‌صورت خودکار بررسی می‌شود.</div>');
+            updateHTML(document.getElementById('messagesArea'), list || '<div class="mail-empty">' + t('no_msgs_yet') + '</div>');
             var reader = document.getElementById('messageReader');
             if (selectedIndex < 0) {
-                updateHTML(reader, '<div class="mail-empty">پیام که برسد، متن و کد آن اینجا نمایش داده می‌شود.</div>');
+                updateHTML(reader, '<div class="mail-empty">' + escapeHtml(t('select_msg_hint')) + '</div>');
                 return;
             }
             var m = messages[selectedIndex];
@@ -2454,7 +2810,7 @@ const uiTemplate = `<!DOCTYPE html>
             var list = customList !== undefined ? customList : accounts;
             var listEl = document.getElementById('accountsList');
             if (!list || list.length === 0) {
-                updateHTML(listEl, '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">موردی یافت نشد.</div>');
+                updateHTML(listEl, '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">' + escapeHtml(t('no_accounts_found')) + '</div>');
                 return;
             }
             var html = '';
@@ -2464,12 +2820,12 @@ const uiTemplate = `<!DOCTYPE html>
                 html += '<div class="account-card ' + (isActive ? 'active' : '') + '">';
                 html += '<div style="cursor: pointer;" onclick="selectEmail(\'' + acc.email + '\', \'' + (acc.password || '') + '\')">';
                 html += '<div class="account-email">' + (i + 1) + '. ' + acc.email + '</div>';
-                html += '<div style="font-size: 11px; color: var(--primary); margin-top: 3px;">رمز: ' + (acc.password || '') + '</div>';
+                html += '<div style="font-size: 11px; color: var(--primary); margin-top: 3px;">' + escapeHtml(t('password_label')) + ' ' + (acc.password || '') + '</div>';
                 html += '</div>';
                 html += '<div style="display: flex; gap: 6px; margin-top: 6px;">';
-                html += '<button class="btn-copy" style="padding: 2px 8px; font-size: 11px; flex: 1;" onclick="copyText(\'' + acc.email + '\', \'ایمیل\')">📋 کپی ایمیل</button>';
-                html += '<button class="btn-copy" style="padding: 2px 8px; font-size: 11px; flex: 1;" onclick="copyText(\'' + acc.password + '\', \'رمز عبور\')">🔑 کپی پسورد</button>';
-                html += '<button class="btn-copy btn-remove" style="padding: 2px 8px; font-size: 11px;" onclick="removeAccount(\'' + acc.email + '\')">حذف</button>';
+                html += '<button class="btn-copy" style="padding: 2px 8px; font-size: 11px; flex: 1;" onclick="copyText(\'' + acc.email + '\', t(\'email_label\'))">' + escapeHtml(t('copy_email')) + '</button>';
+                html += '<button class="btn-copy" style="padding: 2px 8px; font-size: 11px; flex: 1;" onclick="copyText(\'' + acc.password + '\', t(\'pass_word\'))">' + escapeHtml(t('copy_password')) + '</button>';
+                html += '<button class="btn-copy btn-remove" style="padding: 2px 8px; font-size: 11px;" onclick="removeAccount(\'' + acc.email + '\')">' + escapeHtml(t('remove_btn')) + '</button>';
                 html += '</div>';
                 html += '</div>';
             }
@@ -2490,7 +2846,7 @@ const uiTemplate = `<!DOCTYPE html>
             lastNotifiedOTP = '';
             lastNotifiedLink = '';
             lastMailboxSignature = null;
-            document.getElementById('activeEmailDisplay').innerText = 'ایمیلی انتخاب نشده است';
+            document.getElementById('activeEmailDisplay').innerText = t('no_email_selected');
             document.getElementById('activePassDisplay').innerText = '—';
             document.getElementById('manualEmailInput').value = '';
             document.getElementById('otpBanner').style.display = 'none';
@@ -2500,7 +2856,7 @@ const uiTemplate = `<!DOCTYPE html>
             document.getElementById('linkUrlDisplay').innerText = '';
             document.getElementById('linkReceivedAt').innerText = '';
             document.getElementById('otpReceivedAt').innerText = '';
-            document.getElementById('mailboxStatus').innerText = 'یک حساب انتخاب کنید یا ایمیل موقت بسازید.';
+            document.getElementById('mailboxStatus').innerText = t('select_or_create');
             renderMessages([]);
         }
 
@@ -2562,9 +2918,9 @@ const uiTemplate = `<!DOCTYPE html>
             document.getElementById('linkUrlDisplay').innerText = '';
             document.getElementById('linkReceivedAt').innerText = '';
             document.getElementById('otpReceivedAt').innerText = '';
-            document.getElementById('msgCountBadge').innerText = '۰ پیام';
-            document.getElementById('mailboxStatus').innerText = 'در حال دریافت پیام‌ها…';
-            updateHTML(document.getElementById('messagesArea'), '<div style="text-align: center; color: var(--text-muted); padding: 30px;">در حال دریافت پیام‌ها…</div>');
+            document.getElementById('msgCountBadge').innerText = '0 ' + t('messages_word');
+            document.getElementById('mailboxStatus').innerText = t('loading_msgs');
+            updateHTML(document.getElementById('messagesArea'), '<div style="text-align: center; color: var(--text-muted); padding: 30px;">' + escapeHtml(t('loading_msgs')) + '</div>');
 
             document.getElementById('activeEmailDisplay').innerText = currentEmail;
             document.getElementById('activePassDisplay').innerText = currentPassword || '(خودکار/بدون رمز)';
@@ -2703,7 +3059,7 @@ const uiTemplate = `<!DOCTYPE html>
                     if (!res.ok) throw new Error(data.error || 'mailbox unavailable');
                     if (version !== mailboxVersion || email !== currentEmail) return;
                     if (data.error || data.email !== email || !Array.isArray(data.messages)) throw new Error('invalid mailbox response');
-                    document.getElementById('mailboxStatus').innerText = 'آخرین بررسی: ' + new Date().toLocaleTimeString('fa-IR', {timeZone: 'Asia/Tehran'}) + ' • دریافت خودکار پیام‌ها';
+                    document.getElementById('mailboxStatus').innerText = t('last_checked') + ' ' + new Date().toLocaleTimeString(currentLang || 'en') + ' • ' + t('auto_refreshing');
                     var signature = JSON.stringify([data.last_otp, data.last_link, data.last_otp_at, data.last_link_at, data.messages]);
                     if (signature === lastMailboxSignature) return;
                     lastMailboxSignature = signature;
@@ -2733,7 +3089,7 @@ const uiTemplate = `<!DOCTYPE html>
                     handleNewArrival(data.last_otp, data.last_link);
             } catch (error) {
                 if (version === mailboxVersion && email === currentEmail) {
-                    document.getElementById('mailboxStatus').innerText = 'دریافت پیام‌ها ناموفق بود: ' + error.message + ' • تلاش مجدد…';
+                    document.getElementById('mailboxStatus').innerText = t('fetch_failed') + ' ' + error.message + ' • ' + t('retrying');
                     if (/429|rate limit/i.test(error.message)) retryDelay = 60000;
                 }
             } finally {
@@ -2747,18 +3103,18 @@ const uiTemplate = `<!DOCTYPE html>
 
         function copyActiveEmail() {
             if (!currentEmail) return;
-            copyText(currentEmail, 'ایمیل');
+            copyText(currentEmail, t('email_label'));
         }
 
         function copyActivePassword() {
             if (!currentPassword) return;
-            copyText(currentPassword, 'رمز عبور');
+            copyText(currentPassword, t('pass_word'));
         }
 
         function copyOTP() {
             var val = document.getElementById('otpValue').innerText;
             if (val && val !== '------') {
-                copyText(val, 'کد تایید');
+                copyText(val, t('otp_label'));
             }
         }
 
