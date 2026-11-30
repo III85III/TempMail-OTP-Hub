@@ -15,6 +15,7 @@ credentials.txt
 # Logs and runtime artifacts
 *.log
 logs/
+.gocache-build/
 
 # Environment files
 .env
