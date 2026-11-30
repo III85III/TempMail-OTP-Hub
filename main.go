@@ -13,6 +13,7 @@ import (
 	"io"
 	"log"
 	"math/big"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -2785,8 +2786,20 @@ func main() {
 	flag.Parse()
 
 	credFilePath = *credFile
+	if credFilePath == "" {
+		dir, err := os.UserConfigDir()
+		if err != nil {
+			log.Fatal(err)
+		}
+		credFilePath = filepath.Join(dir, "TempMail-OTP-Hub", "accounts_credentials.txt")
+	}
+	if err := os.MkdirAll(filepath.Dir(credFilePath), 0700); err != nil {
+		log.Fatal(err)
+	}
 	if _, err := os.Stat(credFilePath); os.IsNotExist(err) {
-		_ = os.WriteFile(credFilePath, []byte(""), 0600)
+		if err := os.WriteFile(credFilePath, []byte(""), 0600); err != nil {
+			log.Fatal(err)
+		}
 	}
 
 	loadCredentials(credFilePath)
@@ -2998,7 +3011,7 @@ func main() {
 		}()
 	}
 
-	if err := http.ListenAndServe(fmt.Sprintf(":%d", *port), nil); err != nil {
+	if err := http.Serve(listener, nil); err != nil {
 		log.Fatalf("Server exited: %v", err)
 	}
 }
@@ -3008,6 +3021,8 @@ func openBrowser(url string) {
 	switch runtime.GOOS {
 	case "windows":
 		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	case "darwin":
+		cmd = exec.Command("open", url)
 	default:
 		cmd = exec.Command("xdg-open", url)
 	}
