@@ -13,7 +13,6 @@ import (
 	"io"
 	"log"
 	"math/big"
-	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -3011,7 +3010,7 @@ func main() {
 		}()
 	}
 
-	if err := http.Serve(listener, nil); err != nil {
+	if err := http.ListenAndServe(fmt.Sprintf(":%d", *port), nil); err != nil {
 		log.Fatalf("Server exited: %v", err)
 	}
 }
